@@ -1,0 +1,13 @@
+---
+- name: Secure Netcup VPS
+  hosts: vps
+  become: yes
+  vars:
+    # User to configure
+    target_user: dattu
+  
+  roles:
+    - common
+    - user
+    - security
+    - monitoring

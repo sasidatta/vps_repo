@@ -1,0 +1,7 @@
+all:
+  hosts:
+    vps:
+      ansible_host: "{{ lookup('env', 'VPS_IP') }}"
+      ansible_user: "{{ lookup('env', 'VPS_USER') }}"
+      ansible_ssh_pass: "{{ lookup('env', 'VPS_PASS') }}"
+      ansible_ssh_common_args: '-o StrictHostKeyChecking=no'

@@ -1,0 +1,93 @@
+---
+- name: Install security packages
+  apt:
+    name:
+      - ufw
+      - fail2ban
+    state: present
+
+# UFW Configuration
+- name: Allow SSH
+  ufw:
+    rule: allow
+    port: '22'
+    proto: tcp
+
+- name: Allow HTTP
+  ufw:
+    rule: allow
+    port: '80'
+    proto: tcp
+
+- name: Allow HTTPS
+  ufw:
+    rule: allow
+    port: '443'
+    proto: tcp
+
+- name: Allow Grafana (Temporary for Setup)
+  ufw:
+    rule: allow
+    port: '3000'
+    proto: tcp
+
+- name: Default deny incoming
+  ufw:
+    policy: deny
+    direction: incoming
+
+- name: Default allow outgoing
+  ufw:
+    policy: allow
+    direction: outgoing
+
+- name: Enable UFW
+  ufw:
+    state: enabled
+
+# Fail2Ban Configuration
+- name: Ensure jail.local exists
+  copy:
+    src: /etc/fail2ban/jail.conf
+    dest: /etc/fail2ban/jail.local
+    remote_src: yes
+    force: no
+
+- name: Enable sshd jail in jail.local
+  ini_file:
+    path: /etc/fail2ban/jail.local
+    section: sshd
+    option: enabled
+    value: "true"
+  notify: Restart Fail2Ban
+
+- name: Ensure Fail2Ban is running
+  service:
+    name: fail2ban
+    state: started
+    enabled: yes
+
+# Netcup Firewall Script
+- name: Install python3-requests
+  apt:
+    name: python3-requests
+    state: present
+
+- name: Create scripts directory
+  file:
+    path: /usr/local/scripts
+    state: directory
+    mode: '0755'
+
+- name: Copy firewall script
+  copy:
+    src: "{{ playbook_dir }}/scripts/netcup_firewall.py"
+    dest: /usr/local/scripts/netcup_firewall.py
+    mode: '0755'
+  
+  # NOTE: We do not auto-run it yet to prevent lockout without valid API credentials
+  # - name: Run Netcup Firewall Script
+  #   command: /usr/local/scripts/netcup_firewall.py
+  #   environment:
+  #     VPS_API_KEY: "{{ lookup('env', 'VPS_API_KEY') }}"
+

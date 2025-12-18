@@ -1,0 +1,26 @@
+---
+- name: Ensure sudo functionality
+  package:
+    name: sudo
+    state: present
+
+
+- name: Create .kube directory for users
+  file:
+    path: "/home/{{ item }}/.kube"
+    state: directory
+    owner: "{{ item }}"
+    group: "{{ item }}"
+    mode: '0755'
+  loop: "{{ kube_users }}"
+
+- name: Copy kubeconfig for users
+  copy:
+    src: /home/prasad/.kube/config
+    dest: "/home/{{ item }}/.kube/config"
+    remote_src: yes
+    owner: "{{ item }}"
+    group: "{{ item }}"
+    mode: '0600'
+  loop: "{{ kube_users }}"
+
